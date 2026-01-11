@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Icebound foods ERP</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #FF9A3C 0%, #E53935 100%);
+
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .login-header p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-login:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .login-footer a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .demo-credentials {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.8rem;
+        }
+
+        .demo-credentials h4 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+
+        .demo-credentials p {
+            margin: 5px 0;
+            color: #7f8c8d;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1><i class="fas fa-chart-line"></i>Icebound foods</h1>
+                <p>Sistema de Gestão Comercial</p>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Modo Demonstração:</strong> Use as credenciais abaixo ou pule o login.
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" class="form-control" placeholder="seu@email.com" value="admin@mercus.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" class="form-control" placeholder="Sua senha" value="admin123">
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <i class="fas fa-sign-in-alt"></i> Entrar
+                </button>
+            </form>
+
+            <div class="demo-credentials">
+                <h4>Credenciais de Demonstração:</h4>
+                <p><strong>E-mail:</strong> admin@mercus.com</p>
+                <p><strong>Senha:</strong> admin123</p>
+            </div>
+
+            <div class="login-footer">
+                <a href="#" onclick="skipLogin()">↪ Acessar como visitante (sem login)</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Configuração da API - USE A MESMA DO script.js
+    const API_BASE = 'http://localhost:3000/api';
+
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        // Mostrar loading
+        const btn = this.querySelector('button');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Entrando...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch(`${API_BASE}/auth/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: email,
+                    senha: password
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                // Salvar token e usuário
+                localStorage.setItem('mercus_token', result.token);
+                localStorage.setItem('mercus_current_user', JSON.stringify(result.user));
+                
+                // Redirecionar para o sistema
+                window.location.href = 'index.html';
+            } else {
+                alert('Erro no login: ' + (result.error || 'Credenciais inválidas'));
+            }
+        } catch (error) {
+            console.error('Erro no login:', error);
+            alert('Erro de conexão. Verifique se o servidor está rodando.');
+        } finally {
+            // Restaurar botão
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    });
+
+    function skipLogin() {
+        // Criar dados de demo que funcionem com o backend
+        const userData = {
+            id: 1,
+            nome: 'Administrador Demo',
+            email: 'admin@mercus.com',
+            nivel_acesso: 'admin',
+            telefone: '(11) 99999-9999'
+        };
+        
+        localStorage.setItem('mercus_current_user', JSON.stringify(userData));
+        localStorage.setItem('mercus_token', 'demo_token_skip_login');
+        window.location.href = 'index.html';
+    }
+
+    // Verificar se já está logado
+    document.addEventListener('DOMContentLoaded', function() {
+        const token = localStorage.getItem('mercus_token');
+        const user = localStorage.getItem('mercus_current_user');
+        
+        if (token && user) {
+            // Tentar validar o token com o backend
+            fetch(`${API_BASE}/auth/me`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    window.location.href = 'index.html';
+                }
+            })
+            .catch(() => {
+                // Token inválido, permanecer na página de login
+                localStorage.removeItem('mercus_token');
+                localStorage.removeItem('mercus_current_user');
+            });
+        }
+    });
+</script>
+</body>
+</html>
